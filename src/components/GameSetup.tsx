@@ -16,8 +16,7 @@ const TEAM_COLORS = [
   '#fb923c',
 ]
 
-const panelClass =
-  'rounded-3xl border border-white/10 bg-white/5 p-5 sm:p-6'
+const panelClass = 'rounded-3xl border border-white/10 bg-white/5 p-5 sm:p-6'
 
 const inputClass =
   'min-h-12 w-full rounded-xl border border-white/20 bg-slate-950 px-4 py-3 text-base text-white'
@@ -30,14 +29,19 @@ function createTeams(): Team[] {
   }))
 }
 
+// Devuelve un equipo aleatorio de la lista de equipos proporcionada para que empiece la partida.
+function pickStartingTeam(teams: Team[]): Team {
+  return teams[Math.floor(Math.random() * teams.length)]
+}
+
 export default function GameSetup({ onConfirm }: GameSetupProps) {
   const [teams, setTeams] = useState(createTeams)
   const [teamCount, setTeamCount] = useState(2)
   const [targetChoice, setTargetChoice] = useState('15')
   const [customTarget, setCustomTarget] = useState('25')
   const [timeChoice, setTimeChoice] = useState('30')
-  const [categoryIds, setCategoryIds] = useState<CategoryId[]>(
-    () => CATEGORIES.map((category) => category.id),
+  const [categoryIds, setCategoryIds] = useState<CategoryId[]>(() =>
+    CATEGORIES.map((category) => category.id),
   )
   const [reboundEnabled, setReboundEnabled] = useState(true)
   const [error, setError] = useState('')
@@ -46,9 +50,7 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
 
   function updateTeam(id: string, changes: Partial<Team>) {
     setTeams((current) =>
-      current.map((team) =>
-        team.id === id ? { ...team, ...changes } : team,
-      ),
+      current.map((team) => (team.id === id ? { ...team, ...changes } : team)),
     )
   }
 
@@ -87,7 +89,9 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
     )
 
     if (!Number.isSafeInteger(targetScore) || targetScore < 1) {
-      setError('La puntuación objetivo debe ser un número entero mayor que cero.')
+      setError(
+        'La puntuación objetivo debe ser un número entero mayor que cero.',
+      )
       return
     }
 
@@ -96,8 +100,8 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
       return
     }
 
-    const startingTeam = preparedTeams[Math.floor(Math.random() * preparedTeams.length)]
-    
+    const startingTeam = pickStartingTeam(preparedTeams)
+
     setError('')
 
     onConfirm({
@@ -111,9 +115,19 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="space-y-5">
-      <section className={panelClass} aria-labelledby="teams-heading">
-        <h2 id="teams-heading" className="text-2xl font-bold">
+    <form
+      noValidate
+      onSubmit={handleSubmit}
+      className="space-y-5"
+    >
+      <section
+        className={panelClass}
+        aria-labelledby="teams-heading"
+      >
+        <h2
+          id="teams-heading"
+          className="text-2xl font-bold"
+        >
           Los equipos
         </h2>
 
@@ -128,7 +142,10 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
             onChange={(event) => setTeamCount(Number(event.target.value))}
           >
             {[2, 3, 4, 5, 6].map((count) => (
-              <option key={count} value={count}>
+              <option
+                key={count}
+                value={count}
+              >
                 {count} equipos
               </option>
             ))}
@@ -137,7 +154,10 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
 
         <div className="mt-5 space-y-4">
           {activeTeams.map((team, index) => (
-            <div key={team.id} className="flex items-end gap-3">
+            <div
+              key={team.id}
+              className="flex items-end gap-3"
+            >
               <label className="min-w-0 flex-1">
                 <span className="mb-2 block text-sm text-slate-300">
                   Equipo {index + 1}
@@ -156,9 +176,7 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
               </label>
 
               <label className="shrink-0">
-                <span className="mb-2 block text-sm text-slate-300">
-                  Color
-                </span>
+                <span className="mb-2 block text-sm text-slate-300">Color</span>
 
                 <input
                   aria-label={`Color del equipo ${index + 1}`}
@@ -175,16 +193,20 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
         </div>
       </section>
 
-      <section className={panelClass} aria-labelledby="rules-heading">
-        <h2 id="rules-heading" className="text-2xl font-bold">
+      <section
+        className={panelClass}
+        aria-labelledby="rules-heading"
+      >
+        <h2
+          id="rules-heading"
+          className="text-2xl font-bold"
+        >
           Las reglas
         </h2>
 
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <label>
-            <span className="mb-2 block text-slate-300">
-              Puntos para ganar
-            </span>
+            <span className="mb-2 block text-slate-300">Puntos para ganar</span>
 
             <select
               className={inputClass}
@@ -192,7 +214,10 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
               onChange={(event) => setTargetChoice(event.target.value)}
             >
               {[10, 15, 20, 30].map((score) => (
-                <option key={score} value={score}>
+                <option
+                  key={score}
+                  value={score}
+                >
                   {score} puntos
                 </option>
               ))}
@@ -201,9 +226,7 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
           </label>
 
           <label>
-            <span className="mb-2 block text-slate-300">
-              Tiempo por prueba
-            </span>
+            <span className="mb-2 block text-slate-300">Tiempo por prueba</span>
 
             <select
               className={inputClass}
@@ -211,7 +234,10 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
               onChange={(event) => setTimeChoice(event.target.value)}
             >
               {[15, 30, 45, 60].map((seconds) => (
-                <option key={seconds} value={seconds}>
+                <option
+                  key={seconds}
+                  value={seconds}
+                >
                   {seconds} segundos
                 </option>
               ))}
@@ -255,8 +281,14 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
         </label>
       </section>
 
-      <section className={panelClass} aria-labelledby="categories-heading">
-        <h2 id="categories-heading" className="text-2xl font-bold">
+      <section
+        className={panelClass}
+        aria-labelledby="categories-heading"
+      >
+        <h2
+          id="categories-heading"
+          className="text-2xl font-bold"
+        >
           Las pruebas
         </h2>
 
@@ -283,7 +315,10 @@ export default function GameSetup({ onConfirm }: GameSetupProps) {
             Desactivar todas
           </button>
 
-          <span className="text-sm text-teal-300" aria-live="polite">
+          <span
+            className="text-sm text-teal-300"
+            aria-live="polite"
+          >
             {categoryIds.length} de {CATEGORIES.length} activadas
           </span>
         </div>

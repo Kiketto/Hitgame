@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import GameSetup from './components/GameSetup'
+import MusicWheel from './components/MusicWheel'
 import type { GameConfig } from './game/config'
 
 function App() {
   const [config, setConfig] = useState<GameConfig | null>(null)
+  const [showWheel, setShowWheel] = useState(false)
 
   const startingTeam = config?.teams.find(
     (team) => team.id === config.startingTeamId,
@@ -31,12 +33,15 @@ function App() {
           <GameSetup onConfirm={setConfig} />
         </div>
 
-        {config && startingTeam && (
+        {config && startingTeam && !showWheel && (
           <section
             aria-labelledby="summary-heading"
             className="space-y-6 rounded-3xl border border-teal-300/30 bg-white/5 p-6 sm:p-8"
           >
-            <h2 id="summary-heading" className="text-2xl font-bold">
+            <h2
+              id="summary-heading"
+              className="text-2xl font-bold"
+            >
               Configuración lista
             </h2>
 
@@ -101,10 +106,13 @@ function App() {
               El sorteo ha elegido a {startingTeam.name} para comenzar.
             </p>
 
-            <p className="text-sm text-slate-400">
-              El siguiente paso será conectar esta configuración con la
-              ruleta y los turnos.
-            </p>
+            <button
+              type="button"
+              onClick={() => setShowWheel(true)}
+              className="min-h-14 w-full rounded-2xl bg-teal-300 px-6 py-4 text-lg font-bold text-slate-950 hover:bg-teal-200"
+            >
+              Ir a la ruleta
+            </button>
 
             <button
               type="button"
@@ -114,6 +122,40 @@ function App() {
               Editar configuración
             </button>
           </section>
+        )}
+
+        {config && startingTeam && showWheel && (
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-center">
+              <p className="text-sm text-slate-300">Equipo inicial</p>
+
+              <p className="mt-2 flex items-center justify-center gap-3 text-xl font-bold">
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 rounded-full"
+                  style={{ backgroundColor: startingTeam.color }}
+                />
+                <span className="min-w-0 wrap-anywhere">
+                  {startingTeam.name}
+                </span>
+              </p>
+            </div>
+
+            {/* Ruleta de retos musicales */}
+
+            <MusicWheel
+              categoryIds={config.categoryIds}
+              timeLimitSeconds={config.timeLimitSeconds}
+            />
+
+            <button
+              type="button"
+              onClick={() => setShowWheel(false)}
+              className="min-h-12 w-full rounded-xl border border-white/20 px-4 py-3 font-semibold hover:bg-white/10"
+            >
+              Volver al resumen
+            </button>
+          </div>
         )}
       </div>
     </main>
