@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { CATEGORIES } from '../game/config'
 import type { CategoryId } from '../game/config'
 import { randomIndex } from '../game/random'
-import ChallengeTimer from './ChallengeTimer'
 
 interface MusicWheelProps {
   categoryIds: CategoryId[]
-  timeLimitSeconds: number | null
+  onSelected: (categoryId: CategoryId) => void
 }
 
 const COLORS = [
@@ -21,11 +20,10 @@ const COLORS = [
 
 export default function MusicWheel({
   categoryIds,
-  timeLimitSeconds,
+  onSelected,
 }: MusicWheelProps) {
   const [rotation, setRotation] = useState(0)
   const [duration, setDuration] = useState(4000)
-  const [soundEnabled, setSoundEnabled] = useState(true)
   const [spinning, setSpinning] = useState(false)
   const [selectedId, setSelectedId] = useState<CategoryId | null>(null)
   const timeoutRef = useRef<number | null>(null)
@@ -80,6 +78,7 @@ export default function MusicWheel({
 
     if (reducedMotion) {
       setSelectedId(category.id)
+      onSelected(category.id)
       return
     }
 
@@ -89,6 +88,7 @@ export default function MusicWheel({
       setSelectedId(category.id)
       setSpinning(false)
       timeoutRef.current = null
+      onSelected(category.id)
     }, spinDuration + 80)
   }
 
@@ -206,17 +206,6 @@ export default function MusicWheel({
           </p>
         )}
       </div>
-
-      {/* Temporizador */}
-
-      {selected && (
-        <ChallengeTimer
-          key={rotation}
-          seconds={timeLimitSeconds}
-          soundEnabled={soundEnabled}
-          onSoundChange={setSoundEnabled}
-        />
-      )}
 
       {/* Lista de categorías */}
 

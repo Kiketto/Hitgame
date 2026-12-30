@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import GameSetup from './components/GameSetup'
-import MusicWheel from './components/MusicWheel'
+import GameBoard from './components/GameBoard'
 import type { GameConfig } from './game/config'
 
 function App() {
@@ -124,33 +124,21 @@ function App() {
           </section>
         )}
 
-        {config && startingTeam && showWheel && (
+        {config && showWheel && (
           <div className="space-y-6">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-center">
-              <p className="text-sm text-slate-300">Equipo inicial</p>
-
-              <p className="mt-2 flex items-center justify-center gap-3 text-xl font-bold">
-                <span
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0 rounded-full"
-                  style={{ backgroundColor: startingTeam.color }}
-                />
-                <span className="min-w-0 wrap-anywhere">
-                  {startingTeam.name}
-                </span>
-              </p>
-            </div>
-
-            {/* Ruleta de retos musicales */}
-
-            <MusicWheel
-              categoryIds={config.categoryIds}
-              timeLimitSeconds={config.timeLimitSeconds}
-            />
+            <GameBoard config={config} />
 
             <button
               type="button"
-              onClick={() => setShowWheel(false)}
+              onClick={() => {
+                const confirmed = window.confirm(
+                  '¿Volver al resumen? Se perderán los resultados de esta partida.',
+                )
+
+                if (confirmed) {
+                  setShowWheel(false)
+                }
+              }}
               className="min-h-12 w-full rounded-xl border border-white/20 px-4 py-3 font-semibold hover:bg-white/10"
             >
               Volver al resumen
