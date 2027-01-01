@@ -3,12 +3,14 @@ import type { MatchAction, MatchState } from '../game/match'
 import { currentTeamIndex } from '../game/match'
 import ChallengeTimer from './ChallengeTimer'
 import MusicWheel from './MusicWheel'
+import MatchResults from './MatchResults'
 
 interface GameBoardProps {
   state: MatchState
-  onAction: (action: MatchAction) => void
   soundEnabled: boolean
+  onAction: (action: MatchAction) => void
   onSoundChange: (enabled: boolean) => void
+  onPlayAgain: () => void
 }
 
 const panelClass = 'rounded-3xl border border-white/10 bg-white/5 p-5'
@@ -18,9 +20,10 @@ const buttonClass =
 
 export default function GameBoard({
   state,
-  onAction,
   soundEnabled,
+  onAction,
   onSoundChange,
+  onPlayAgain,
 }: GameBoardProps) {
   const config = state.config
   const dispatch = onAction
@@ -153,29 +156,11 @@ export default function GameBoard({
       </button>
 
       {winner ? (
-        <section
-          className="rounded-3xl border border-teal-300/40 bg-teal-300/10 p-8 text-center"
-          aria-label="Resultado de la partida"
-        >
-          <span
-            aria-hidden="true"
-            className="text-5xl"
-          >
-            🏆
-          </span>
-
-          <h2 className="mt-4 text-3xl font-black wrap-anywhere">
-            ¡Gana {winner.name}!
-          </h2>
-
-          <p className="mt-3 text-lg text-teal-200">
-            {current.scores[winnerIndex]} puntos
-          </p>
-
-          <p className="mt-4 text-slate-300">
-            Podéis corregir el marcador o deshacer si ha habido un error.
-          </p>
-        </section>
+        <MatchResults
+          state={state}
+          onPlayAgain={onPlayAgain}
+          onUndo={() => dispatch({ type: 'undo' })}
+        />
       ) : (
         <>
           <div className={`${panelClass} text-center`}>

@@ -36,3 +36,45 @@ button:not(:disabled) {
   outline: 3px solid #2dd4bf;
   outline-offset: 4px;
 }
+
+/* css animación confetti final */
+.hitgame-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hitgame-confetti-piece {
+  position: absolute;
+  top: -1rem;
+  width: 0.6rem;
+  height: 1rem;
+  border-radius: 2px;
+  opacity: 0;
+  animation: hitgame-confetti-fall 3.2s ease-out both;
+}
+
+@keyframes hitgame-confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--confetti-drift), 105svh, 0)
+      rotate(var(--confetti-spin));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hitgame-confetti {
+    display: none;
+  }
+}

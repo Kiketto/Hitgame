@@ -286,6 +286,7 @@ function App() {
               onAction={handleAction}
               soundEnabled={session.soundEnabled}
               onSoundChange={handleSoundChange}
+              onPlayAgain={() => startMatch(true)}
             />
 
             <button

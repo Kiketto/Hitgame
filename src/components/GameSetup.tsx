@@ -35,16 +35,50 @@ function pickStartingTeam(teams: Team[]): Team {
   return teams[Math.floor(Math.random() * teams.length)]
 }
 
-export default function GameSetup({ onConfirm }: GameSetupProps) {
-  const [teams, setTeams] = useState(createTeams)
-  const [teamCount, setTeamCount] = useState(2)
-  const [targetChoice, setTargetChoice] = useState('15')
-  const [customTarget, setCustomTarget] = useState('25')
-  const [timeChoice, setTimeChoice] = useState('30')
-  const [categoryIds, setCategoryIds] = useState<CategoryId[]>(() =>
-    CATEGORIES.map((category) => category.id),
+export default function GameSetup({
+  initialConfig,
+  onConfirm,
+}: GameSetupProps) {
+  const [teams, setTeams] = useState<Team[]>(() =>
+    createTeams().map(
+      (fallback, index) => initialConfig?.teams[index] ?? fallback,
+    ),
   )
-  const [reboundEnabled, setReboundEnabled] = useState(true)
+
+  const [teamCount, setTeamCount] = useState(initialConfig?.teams.length ?? 2)
+
+  const [targetChoice, setTargetChoice] = useState(() => {
+    if (!initialConfig) {
+      return '15'
+    }
+
+    return [10, 15, 20, 30].includes(initialConfig.targetScore)
+      ? String(initialConfig.targetScore)
+      : 'custom'
+  })
+
+  const [customTarget, setCustomTarget] = useState(
+    String(initialConfig?.targetScore ?? 25),
+  )
+
+  const [timeChoice, setTimeChoice] = useState(() =>
+    initialConfig
+      ? initialConfig.timeLimitSeconds === null
+        ? 'none'
+        : String(initialConfig.timeLimitSeconds)
+      : '30',
+  )
+
+  const [categoryIds, setCategoryIds] = useState<CategoryId[]>(() =>
+    initialConfig
+      ? [...initialConfig.categoryIds]
+      : CATEGORIES.map((category) => category.id),
+  )
+
+  const [reboundEnabled, setReboundEnabled] = useState(
+    initialConfig?.reboundEnabled ?? true,
+  )
+
   const [error, setError] = useState('')
 
   const activeTeams = teams.slice(0, teamCount)
