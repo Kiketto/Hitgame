@@ -4,6 +4,7 @@ import { CATEGORIES } from '../game/config'
 import type { CategoryId, GameConfig, Team } from '../game/config'
 
 interface GameSetupProps {
+  initialConfig?: GameConfig | null
   onConfirm: (config: GameConfig) => void
 }
 

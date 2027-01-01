@@ -1,12 +1,14 @@
-import { useReducer, useState } from 'react'
 import { CATEGORIES } from '../game/config'
-import type { GameConfig } from '../game/config'
-import { createMatch, currentTeamIndex, matchReducer } from '../game/match'
+import type { MatchAction, MatchState } from '../game/match'
+import { currentTeamIndex } from '../game/match'
 import ChallengeTimer from './ChallengeTimer'
 import MusicWheel from './MusicWheel'
 
 interface GameBoardProps {
-  config: GameConfig
+  state: MatchState
+  onAction: (action: MatchAction) => void
+  soundEnabled: boolean
+  onSoundChange: (enabled: boolean) => void
 }
 
 const panelClass = 'rounded-3xl border border-white/10 bg-white/5 p-5'
@@ -14,9 +16,14 @@ const panelClass = 'rounded-3xl border border-white/10 bg-white/5 p-5'
 const buttonClass =
   'min-h-12 rounded-xl border border-white/20 px-4 py-3 font-semibold hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40'
 
-export default function GameBoard({ config }: GameBoardProps) {
-  const [state, dispatch] = useReducer(matchReducer, config, createMatch)
-  const [soundEnabled, setSoundEnabled] = useState(true)
+export default function GameBoard({
+  state,
+  onAction,
+  soundEnabled,
+  onSoundChange,
+}: GameBoardProps) {
+  const config = state.config
+  const dispatch = onAction
 
   const current = state.present
   const activeIndex = currentTeamIndex(state)
@@ -219,7 +226,7 @@ export default function GameBoard({ config }: GameBoardProps) {
                 key={`${current.turn}-${current.phase}-${state.revision}`}
                 seconds={config.timeLimitSeconds}
                 soundEnabled={soundEnabled}
-                onSoundChange={setSoundEnabled}
+                onSoundChange={onSoundChange}
               />
 
               <section

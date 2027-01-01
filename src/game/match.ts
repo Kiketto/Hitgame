@@ -1,7 +1,12 @@
 import { CATEGORIES } from './config'
 import type { CategoryId, GameConfig } from './config'
 
-type MatchPhase = 'draw' | 'answer' | 'choose-rebound' | 'rebound' | 'resolved'
+export type MatchPhase =
+  | 'draw'
+  | 'answer'
+  | 'choose-rebound'
+  | 'rebound'
+  | 'resolved'
 
 interface MatchSnapshot {
   scores: number[]
@@ -20,7 +25,7 @@ export interface MatchState {
   revision: number
 }
 
-type MatchAction =
+export type MatchAction =
   | { type: 'select'; categoryId: CategoryId }
   | { type: 'score'; points: number; teamIndex?: number }
   | { type: 'offer-rebound' }
